@@ -193,6 +193,12 @@ The codebase's existing component classes are `.btn` (with modifiers `.btn-prima
 - Keyboard focus (new): `outline: 2px solid var(--gold-500); outline-offset: 3px;` on `:focus-visible`.
 - Mobile menu open/close: as currently defined — unchanged.
 
+### Addendum: no decorative mascot illustration
+
+Added after reviewing an early prototype of the Home page's opening scenes, which used flat, brightly-colored cartoon illustration (a large pencil, a blue "∞" character, blocky "π" letters, a worm/snail shape, carts drawn with small faces) alongside the actual diagrams. That reads as a children's-education or consumer-app illustration style, which is exactly the genre this document's Vision and Visual System sections already rule out — it undercuts credibility with the professor/researcher audience without adding any mathematical meaning.
+
+The rule, stated plainly so it isn't reintroduced by accident: every graphic on the Home page must be either (a) the curve/point system itself, or (b) a diagram that is directly demonstrating the mathematics being discussed in that scene (for example, comparing a straight, steep, and curved path's descent time, with a small labeled legend). Nothing decorative is added purely for charm or whimsy — no mascot characters, no toy-block lettering, no faces on any illustrated object, no ornaments that don't carry information. Where a diagram like the slide-comparison needs simple supporting shapes (carts, a start/end marker), they are drawn as plain, thin-stroke line art in the palette already defined above, not as flat, brightly-colored cartoon objects — the same restraint already specified for the curve and basin system applies to every other graphic on the page, not only to those two.
+
 ---
 
 ## 3. Home page storyboard
