@@ -414,4 +414,96 @@ These already exist in the codebase (`assets/js/enhance.js`, `assets/css/style.c
 
 ---
 
-*(End of Section 4. Say "continue" for Section 5: All Other Pages.)*
+## 5. All other pages
+
+No new pages beyond the 404 page below are being added — every page in the existing site keeps its current purpose. These pages are deliberately not given the Home page's full scroll-driven treatment: each gets exactly one small, static, on-theme visual detail instead, and otherwise stays calm and fast, per Section 1's rule that reading, form and admin pages prioritize speed and clarity over spectacle.
+
+### Home
+
+Covered in full in Section 3. Not repeated here.
+
+### About
+
+**Purpose:** Prove AMSO's legitimacy through its real history, its leadership, and its affiliated institutions.
+**Sections in order:** page-hero banner; two-card "Our Mission" / "Our Approach" row; "Our Story" history timeline (ICAPTA 2016–2019, rebranded ICMSO in 2020, international expansion in 2022, formalized as AMSO in 2023 — facts unchanged from the existing site); Leadership (Association Officers and Institutional Hosts cards, plus the existing "Past & Present Presidents" and "Executives for 2022" collapsible sections); Affiliates & Partners (MANORG, MAARG, National Mathematical Centre, IMSP).
+**Content:** unchanged from the existing site's facts throughout.
+**Layout:** unchanged structurally from the existing build — two-column card rows on desktop, single column on phone.
+**Main button:** none required on this page — About is a reading page, not a conversion page; the nav's "Join AMSO" button remains the site-wide call to action.
+**Distinctive visual idea:** the history timeline's current plain dot-and-line markers are replaced with a small static graph motif — each year sits on its own short line segment with a single point on it, the segments connecting left to right in a shallow zig-zag (not a smooth curve, and not animated), visually rhyming with the Home page's Conference Basin Cascade without borrowing its motion.
+
+### Conferences
+
+**Purpose:** Present the complete, factual conference history, and let the secretariat extend it through Admin without needing code changes.
+**Sections in order:** page-hero banner; "Latest Edition" (fetched live from `/api/conferences`, highest `sort_order`); "Conference History" timeline (remaining conferences, fetched the same way); "What Every AMSO Conference Includes" (three fixed cards: Invited Talks & Keynotes, Hands-On Workshops, Paper Presentation & Publication); a closing banner linking to Contact and Membership.
+**Content:** unchanged — this page's content is data-driven from the existing D1 `conferences` table, not hand-written.
+**Layout:** unchanged from the existing build.
+**Main button:** "Contact the Secretariat" (closing banner), unchanged.
+**Distinctive visual idea:** each timeline entry's left-hand marker (currently a plain filled circle) becomes a small line-drawn "v" notch — a minimal single-stroke glyph suggesting a local minimum — rather than a circle. This is the one explicit, deliberate link between this page's static timeline and the Home page's basin language, without introducing any scroll-driven behavior here.
+
+### Journal
+
+**Purpose:** Establish IJMSOTA's scope and submission process as a serious, peer-reviewed outlet.
+**Sections in order:** page-hero banner; two-card "Scope" / "Route to Publication" row; "Preparing Your Paper" submission-requirements table; closing callout and "Contact the Secretariat" banner.
+**Content:** unchanged from the existing site's facts.
+**Layout:** unchanged.
+**Main button:** "Contact the Secretariat", unchanged.
+**Distinctive visual idea:** the submission-requirements table gains a thin vertical ruler along its left edge, marked with small tick lines at regular intervals like a graph's axis — purely decorative, static, reinforcing the graph-paper language established on Home without adding any new component or behavior.
+
+### Archive
+
+**Purpose:** Let authors submit a manuscript, and let anyone see the publicly approved archive.
+**Sections in order:** page-hero banner; two-column layout — submission form on the left, "Approved Submissions" list on the right.
+**Content:** unchanged — the form fields and approved-list rendering already exist and are not being redesigned structurally (see Section 6 for the full workflow).
+**Layout:** unchanged.
+**Main button:** "Submit Manuscript".
+**Distinctive visual idea:** each entry in the approved-submissions list shows its status as a tiny three-stop horizontal track (Pending → Approved, since only approved items appear publicly, the track simply shows the point having reached the second, final stop) rather than plain text — a literal, small-scale echo of the Home page's point-on-a-path idea, applied to something the page is already showing, not an added decoration.
+
+### Membership
+
+**Purpose:** Explain why and how to join AMSO, and show current conference fees for reference.
+**Sections in order:** page-hero banner; "Membership Benefits" six-card grid; "Conference Registration Fees" table (reference only, sourced from the most recent conference); "Three Simple Steps" to join; closing button.
+**Content:** unchanged from the existing site's facts.
+**Layout:** unchanged.
+**Main button:** "Start with the Secretariat", unchanged.
+**Distinctive visual idea:** the "Three Simple Steps" numbered circles (currently plain 1/2/3) sit on a short three-point ascending line, each step slightly higher than the last — a small, static "path toward joining," tying the page's actual call to action directly to the optimization metaphor, again without motion.
+
+### Contact
+
+**Purpose:** Give every real way to reach the secretariat, and let a visitor send a message directly.
+**Sections in order:** page-hero banner; two-column layout — secretariat contact list and a message form on the left/right (existing structure); address card with a "Get Directions" link.
+**Content:** unchanged — names, emails, and phone numbers stay exactly as already on the site.
+**Layout:** unchanged.
+**Main button:** "Send Message".
+**Distinctive visual idea:** a thin dotted line is drawn from the AMSO logo mark at the top of the contact list down to whichever contact card is currently hovered or focused — a literal "shortest path to reach us," static except for which card it points to, implemented in CSS/SVG with no scroll dependency.
+
+### Admin
+
+**Purpose:** Let the secretariat review manuscripts and manage the conference archive, as fast and as calmly as possible.
+**Sections in order:** token entry card; tab switcher (Manuscripts / Conferences); the active tab's content (manuscript review queue, or the conference add/edit form plus list).
+**Content:** unchanged — this is the existing build's structure and is not being redesigned.
+**Layout:** unchanged.
+**Main button:** context-dependent ("Load", "Approve"/"Reject", "Add Conference"/"Save Changes") — unchanged.
+**Distinctive visual idea:** deliberately none. Admin's one distinguishing quality is restraint — no curve, no theme, nothing on the page that exists to be looked at rather than used. This is a decision, not an oversight (see Section 1 and Section 4).
+
+### The menu (site-wide navigation)
+
+Unchanged from the existing build: logo and wordmark linking to Home on the left; Home, About, Conferences, Journal, Archive, Membership, Contact as the link list; a "Join AMSO" button and the mobile hamburger toggle on the right. Admin is intentionally never linked from this menu, on any page — it is reached only by its direct URL, as already decided earlier in this project.
+
+### The footer
+
+Unchanged from the existing build, and identical on every page: the AMSO brand mark and address on the left; Explore, Affiliates, and Contact link columns; a closing copyright line. The footer never carries any Descent-system element, on any page, including Home (see Scene 6's 100% state in Section 3) — it is intentionally the one place on the entire site that is purely functional.
+
+### The 404 page (new)
+
+**Purpose:** Handle a broken or mistyped link gracefully, keep the visitor oriented, and stay on-brand without undermining the site's credibility with an overly playful tone.
+**Headline:** "No Minimum Found."
+**Subheadline:** "The page you're looking for doesn't exist — but AMSO's real content does."
+**Primary button:** "Return to AMSO" (Home).
+**Secondary button:** "View Conferences".
+**Sections in order:** header (unchanged nav); centered message block; the two buttons; standard footer.
+**Layout:** centered single column, matching the simplicity of Scene 6's layout on Home (max-width 640px, vertically centered in the viewport above the footer).
+**Distinctive visual idea:** a single short, flat line segment (no dip, no basin — there is nothing here to find a minimum of) sits behind the headline, with the Descent point rendered motionless beside it, and one small label in JetBrains Mono reading "undefined" next to the point. This is the one place on the site allowed a small moment of dry wit, since a 404 page is expected to have some personality — but it stays restrained and literate rather than cartoonish, consistent with the credibility rule in Section 1.
+
+---
+
+*(End of Section 5. Say "continue" for Section 6: Workflows.)*
