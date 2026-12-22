@@ -195,4 +195,175 @@ The codebase's existing component classes are `.btn` (with modifiers `.btn-prima
 
 ---
 
-*(End of Sections 1–2, revised. Say "continue" for Section 3: the Home Page Storyboard.)*
+## 3. Home page storyboard
+
+### How scroll position is measured, for every scene below
+
+Each scene is one `<section>` element. Its scroll-through progress is measured the same way throughout: 0% is the instant the section's top edge reaches the bottom of the viewport (the section is just beginning to enter view); 100% is the instant the section's bottom edge reaches the top of the viewport (the section is just finishing leaving view). This is a fraction of that section's own height plus one viewport height — not a fixed pixel count — so the same description holds true on a short phone screen and a tall desktop monitor alike. This single mechanism drives every "0/25/50/75/100%" breakdown below; it is not re-explained per scene.
+
+The Descent curve and point are a single `<svg>` (or `<canvas>`, decided in Section 7) element fixed in a layer behind all section content, spanning the full scrollable height of the home page. Its path is recalculated once on load and on resize, not on every scroll event, for performance. The point's position along that path is a direct, continuous function of total page scroll fraction (0 at the very top of the page, 1 at the very bottom) — it never jumps or eases on its own; it only ever moves because the visitor is scrolling. Nothing about the curve or point is described again at the mechanism level in the scenes below — only what each scene's particular basin shape looks like and does.
+
+### Scene 0 — The Opening
+
+**Purpose:** Prove, in the first two seconds, that AMSO is a serious mathematical body — and that this page responds physically to the visitor's own hand.
+
+**Headline:** "Every Problem Has a Lowest Point."
+**Subheadline:** "AMSO is the Association of Mathematical Sciences and Optimization — the community of Nigerian and West African researchers finding it."
+**Primary button:** "Begin the Descent" (scrolls down by exactly one viewport height).
+**Skip control:** "Skip the story →", fixed top-right, as specified in Section 1.
+
+**Desktop layout:** Full-viewport-height section. Headline and subheadline left-aligned, vertically centered, occupying the left 55% of the width, max-width 640px. The curve's very first short segment is visible on the right 45%, rendered small and still (not yet drawn in) — a single short, flat stroke with one faint grid line behind it, establishing the graph-paper language before any motion starts. AMSO logo and wordmark sit in the header bar above, as on every page.
+
+**Phone layout:** Full-viewport-height section, single column. Logo/header first, then headline, then subheadline, then the primary button, each stacked with 24px gaps. The curve's first segment is a thin horizontal strip beneath the button, 64px tall, rather than a side panel — there is no room for a side-by-side layout at phone width.
+
+**Background / middle / foreground:** Background is the Deep Navy Wash gradient, full-bleed. Middle layer: the faint Grid Whisper graph-paper lines (dark variant), spaced 32px apart, covering the whole section at 6% opacity. Foreground: headline, subheadline, button, skip control, and the short still curve segment.
+
+**0%:** The section fills the viewport exactly; nothing has scrolled yet. The curve segment is static, undrawn beyond its short starting stroke. No point is visible yet — it has not been born.
+**25%:** The visitor has started scrolling. The curve begins drawing itself, extending rightward and slightly downward, at a rate tied directly to scroll position (not time). The point of light is born at the exact tip of the growing line, matching the "Opening Descent" signature moment in Section 1.
+**50%:** The curve has drawn roughly half of this scene's total path and begun its first downward bend. The point continues at the tip. Headline and subheadline begin a slow parallax drift upward at 20% of scroll speed (slower than the page itself), so they recede gently rather than snapping away.
+**75%:** The headline/subhead have mostly scrolled past. The curve's bend steepens, visibly heading toward the first basin (Scene 2, Who We Are). The grid lines begin a slow fade from the dark variant toward the light variant, anticipating the background's own transition.
+**100%:** The curve has handed off fully into the next scene's shape; the background has completed its transition via the Section Handoff gradient into the lighter tone used from Scene 1 (The Climb) onward.
+
+**Transition into next scene:** A 140px-tall Section Handoff gradient blend zone, as defined in Section 2, carries the background from Deep Navy Wash to the lighter tone of Scene 1.
+
+### Scene 1 — The Climb (stats interstitial)
+
+**Purpose:** A brief, numeric breath after the opening — proof by the numbers, not yet by argument. This is deliberately a small rise in the curve, not a dip, since nothing is being minimized here — it is evidence accumulating before the first real basin.
+
+**Content (reused from the existing site, unchanged facts):** four figures, presented one at a time as the point passes beneath each: "10 Annual Conferences Hosted", "2 Affiliated Research Groups", "3+ Countries Represented", "1 Peer-Reviewed Journal (IJMSOTA)".
+
+**Desktop layout:** A single row of four cards, evenly spaced, centered, sitting directly beneath the path of the curve. **Phone layout:** the same four cards stacked two-by-two in a 2×2 grid, with the curve passing behind the grid as a simplified short diagonal rather than visiting each card individually (see "phone version" rule in Section 4 — the per-card curve visit is a desktop-only flourish).
+
+**Background / middle / foreground:** Background shifts to `var(--bg)` (Mist), flat, no gradient — the first fully light section on the page. Middle: nothing (no grid lines in this scene; the climb is brief and uncluttered by design). Foreground: the four stat cards and the curve passing over them.
+
+**0%:** The four cards are visible but each number reads "0". The curve enters from the top-left, mid-climb.
+**25%:** The point reaches the first card ("10 Annual Conferences Hosted"); that card's number counts up from 0 to 10 over the point's dwell time at that card (roughly the scroll distance of one card-width), using the easing already defined for stat counters in the existing codebase.
+**50%:** The point has moved to the second card; its number counts up. The first card's number stays settled at its final value — it does not reset or re-animate.
+**75%:** The point reaches the third and fourth cards in quick succession (they are closer together, since "3+" and "1" are both short, single-glance figures).
+**100%:** All four numbers are settled at their final values. The curve has completed its short climb and begins its descent into Scene 2.
+
+**Transition into next scene:** No gradient blend needed (both this scene and the next share the light `var(--bg)` background) — the only transition is the curve itself bending from climbing to descending.
+
+### Scene 2 — Basin: Who We Are
+
+**Purpose:** Establish AMSO's structure and legitimacy — that it is not an isolated effort but a coordinated one, grown out of a real university department.
+
+**Headline (revised from the existing "A Community Built on Research & Collaboration" to fit the Descent framing while keeping every fact identical):** "A Minimum Found Together"
+**Subheadline (fact unchanged from the existing site):** "AMSO grew out of the Mathematical Analysis and Optimization Research Group (MANORG) at the University of Lagos, and now works in close partnership with the Mathematical Analysis and Applications Research Group (MAARG) and national and international mathematics institutes."
+**Equation label, beside the basin's lowest point:** "minimizing the distance between Nigerian mathematicians and global research"
+**Three cards (facts unchanged from the existing site):** "AMSO" (the professional body coordinating conferences, membership, publications and outreach), "MANORG & MAARG" (the two research groups driving the research agenda), "Partner Institutions" (National Mathematical Centre Abuja, IMSP Benin, the International Mathematical Union).
+
+**Desktop layout:** Headline and subheadline centered, max-width 700px, as on the existing site. The three cards sit in a row beneath, each 32% width with 24px gaps — unchanged from the existing `.grid-3` pattern. The curve dips beneath this row, its lowest point directly under the center card ("MANORG & MAARG"), with the equation label set in JetBrains Mono directly beside that lowest point, 16px to its right.
+
+**Phone layout:** Headline, subheadline, then the three cards stacked full-width with 16px gaps — unchanged from the existing responsive behavior. The curve's dip is simplified to a shallow single bend beneath the stack rather than visiting each card, with the equation label placed once, centered, directly beneath the dip.
+
+**Background / middle / foreground:** Background `var(--bg)`, flat. Middle: Grid Whisper (light variant) at 5% opacity, present for the first time since the page went light, to re-establish the graph-paper language now that the visitor is in the first real basin. Foreground: headline, subheadline, the three cards, the curve, and the equation label.
+
+**0%:** The section has just entered; the curve is still mid-climb from Scene 1 at the top of this section.
+**25%:** Headline and subheadline are centered in the viewport. The curve begins its dip.
+**50%:** The three cards are all visible and have each triggered their existing scroll-reveal fade/slide-in (reusing the codebase's current `.reveal` mechanism — this scene does not need a new reveal system). The curve reaches its lowest point beneath the center card; the equation label fades in over 300ms exactly as the point passes it.
+**75%:** The cards remain settled; the curve begins climbing back out of the basin, heading toward Scene 3.
+**100%:** The basin is fully exited; the equation label has faded back out over 300ms as the point moves away from it (labels are only visible while the point is near them, so the page does not accumulate visual clutter).
+
+**Transition into next scene:** No background change (both scenes are light) — only the curve's shape changes, from climbing out of this basin to immediately beginning the next.
+
+### Scene 3 — Basin: Research Focus
+
+**Purpose:** Demonstrate breadth and technical depth — this is the scene that proves AMSO's seriousness to a visiting mathematician specifically, by naming real sub-fields rather than speaking only in generalities.
+
+**Headline (revised to fit the framing, fact of content unchanged):** "The Shape of the Problem"
+**Subheadline (unchanged fact from the existing site):** "Themes drawn from a decade of AMSO/MANORG workshops and conference tracks."
+**Equation label:** "searching a wide space before narrowing it"
+**Content (unchanged facts, reused exactly from the existing site):** the twelve existing topic chips — Fixed Point Theory, Operator Equations, Optimization Theory & Methods, Evolutionary Algorithms, Machine Learning & AI, Numerical Analysis, Fractional Calculus, Financial & Risk Modeling, Statistics & Data Analytics, Computational Fluid Dynamics, Blockchain/Fintech & Cybersecurity, Operations Research.
+
+**Desktop layout:** Headline and subheadline centered, as existing. The twelve chips flow in the existing wrapping `.chips` layout beneath. The curve does not dip sharply here — it stays nearly level, slightly undulating, visually suggesting a wide, shallow search before the next scene's steeper basin. This is a deliberate contrast to Scene 2's single clear dip.
+
+**Phone layout:** Chips wrap as currently built — unchanged.
+
+**Background / middle / foreground:** Background `var(--bg)`, flat — unchanged from Scene 2, since these two scenes read as one continuous idea (structure, then subject matter) rather than two separate worlds. Middle: Grid Whisper continues at the same 5% opacity. Foreground: headline, subheadline, chips, the near-level curve, equation label.
+
+**0%:** Section enters; curve is level, mid-undulation.
+**25%:** Headline/subheadline centered. Chips begin appearing — each chip fades in with a 40ms stagger per chip, left to right, top to bottom (reusing the existing stagger mechanism already in `enhance.js`, not a new one).
+**50%:** All twelve chips are visible and settled. The curve's gentle undulation continues beneath them, not tied to individual chips (unlike Scene 2's per-card dip) — this is the one basin where the curve's motion is deliberately decorative rather than literally visiting each item, because twelve items are too many to visit individually without the motion becoming busy.
+**75%:** The equation label fades in once, centered beneath the chip cloud, for 300ms, then begins fading out as the curve starts to descend more sharply, signalling the approach of Scene 4's steeper basin.
+**100%:** Curve is now clearly angled downward, exiting into the Conference Basin Cascade.
+
+**Transition into next scene:** The background begins shifting from `var(--bg)` to the Deep Navy Wash gradient partway through this scene's final 25%, via the Section Handoff gradient, completing exactly as Scene 4 begins — the page is about to go dark for its most rhythmic moment.
+
+### Scene 4 — The Conference Basin Cascade (Signature Moment 2)
+
+**Purpose:** This is the second signature moment named in Section 1. It proves AMSO's track record through rhythm and repetition rather than a static list, while staying strictly factual.
+
+**Headline:** "Ten Years of Narrowing the Gap"
+**Subheadline:** "Held annually since the mid-2010s, the conference has grown from a UNILAG-based workshop into an international gathering."
+**Equation label, appearing once per small basin in the cascade, each briefly, in sync with the point's passage:** the conference's year, set large in JetBrains Mono (e.g. "2023", "2022", "2020" ...), not a sentence — this is the one place on the page where the "equation label" convention is a single number rather than a phrase, because the thing being minimized here (time, measured in years passing) is better shown as a date than described in prose.
+**Content (facts unchanged, reused from the existing site's Conferences data):** the three existing flagship preview cards — ICMSO 2023 ("Digitized Economy: Challenges and the Imperatives of Mathematical Tools"), ICMSO 2022 ("Financial and Digital Inclusion in Emerging Economies"), Fractional Calculus 2022 ("International Conference on Fractional Calculus and its Applications") — plus a direct link to the full archive on the Conferences page, labelled "See Full Conference History" (unchanged from the existing button).
+
+**Desktop layout:** Headline and subheadline centered, light text on the now-dark background. Beneath, instead of the existing static three-card row, the three conference cards are arranged along the literal path of the curve's cascade — three small connected basins in quick succession, each card sitting at the bottom of its own small dip, 10–15vh of scroll apart from the next. "See Full Conference History" sits as a plain, calm button after the third dip, deliberately undecorated, since the cascade itself is the signature moment and the button should not compete with it.
+
+**Phone layout:** The three basins still happen in sequence, but closer together (each small dip is a shorter scroll distance — roughly 60% of the desktop version's) so the whole cascade completes in a reasonable amount of phone scrolling rather than becoming a long, repetitive gesture.
+
+**Background / middle / foreground:** Background: Deep Navy Wash. Middle: Grid Whisper (dark variant) at 6% opacity, continuing the graph-paper language now that the page is dark again. Foreground: headline, subheadline, the three basin cards, the cascading curve, and the per-basin year labels.
+
+**0%:** Section enters; background has just finished transitioning to dark. Curve is level, about to begin the first of its three quick dips.
+**25%:** The point reaches the first basin (ICMSO 2023). Its card fades/slides into view as the point arrives, and "2023" flashes beside the curve in large JetBrains Mono, fading in over 150ms and out over 150ms as the point passes — fast, percussive, matching the "flipping through index cards" description in Section 1.
+**50%:** The point has moved through the second basin (ICMSO 2022); same card-reveal-plus-year-flash mechanic, at the same fast tempo.
+**75%:** The point completes the third basin (Fractional Calculus 2022); same mechanic. The curve begins climbing out of the cascade.
+**100%:** All three cards are settled and visible together as a row (they do not disappear after their individual moment — they remain, so the visitor leaves this scene with the full set in view, not just a memory of a flicker). "See Full Conference History" has faded in, calm and static, no flashing.
+
+**Transition into next scene:** No background change — Scene 5 (Journal) continues on the same dark background, so the two scenes read as one continuous "evidence" sequence (history, then publication) before the final climb to Join AMSO.
+
+### Scene 5 — Basin: Journal
+
+**Purpose:** Establish IJMSOTA as a serious, peer-reviewed outlet — the written, permanent record that results from the conferences just shown.
+
+**Headline (revised framing, facts unchanged):** "Where the Answer Gets Written Down"
+**Subheadline (fact unchanged from the existing site):** "IJMSOTA publishes reviewed full papers arising from AMSO conferences and open submissions, covering pure and applied mathematics, optimization, and statistics."
+**Equation label:** "minimizing the distance between a result and its record"
+**Button (unchanged from the existing site):** "About the Journal", linking to the Journal page.
+
+**Desktop layout:** Two-column, matching the existing `.grid-2` pattern: text and button on the left, a single card on the right reading "Submission Snapshot" with the existing fact ("Abstracts: max 350 words · Formats: MS Word & LaTeX with PDF · Full papers reviewed after conference presentation for journal publication"). The curve passes beneath this pair as a single, calmer, deeper dip than the three quick cascade dips just shown — a deliberate change of pace back to the slow, deliberate rhythm of Scenes 2–3, after Scene 4's rapid rhythm.
+
+**Phone layout:** The two columns stack, text first, then the card — unchanged from the existing responsive pattern.
+
+**Background / middle / foreground:** Background: Deep Navy Wash, continuing from Scene 4. Middle: Grid Whisper (dark variant), continuing. Foreground: headline, subheadline, button, the Submission Snapshot card, the single deep dip, equation label.
+
+**0%:** Section enters; curve is still level from the end of Scene 4's climb-out.
+**25%:** Headline/subheadline/button fade/slide in on the left (reusing the existing reveal mechanism). Curve begins its one deep dip.
+**50%:** The Submission Snapshot card reaches its settled, revealed state on the right. The curve is at the bottom of its dip; the equation label fades in beside it.
+**75%:** The equation label fades back out; the curve begins its final climb — the longest and steepest climb on the page, since it is climbing all the way to the page's single global minimum next.
+**100%:** The background begins its last transition, via Section Handoff, toward the dedicated Join AMSO treatment in Scene 6 (which uses a focused, slightly darker and more saturated variant of Deep Navy Wash to feel distinct from every basin before it — see Scene 6).
+
+**Transition into next scene:** Section Handoff blend, completing as Scene 6 begins.
+
+### Scene 6 — The Settling: Join AMSO (Signature Moment 3)
+
+**Purpose:** The page's global minimum. Every basin before this has been a local minimum, a resting point before continuing; this is the one place the point stops moving altogether, and the one place the page asks the visitor to act.
+
+**Headline:** "The Global Minimum"
+**Subheadline:** "Every search ends somewhere. For AMSO's community, it ends here — join the researchers who found it."
+**Equation label (appears once motion has fully stopped, not before):** "the global minimum: where searching ends and belonging begins"
+**Primary button (fact/destination unchanged from the existing site's Join AMSO flow):** "Join AMSO", linking to the Membership page.
+**Secondary button (unchanged from the existing site):** "Contact the Secretariat", linking to the Contact page.
+
+**Desktop layout:** Centered, single column, max-width 640px — deliberately the simplest, least busy layout on the entire home page, since stillness rather than composition is doing the work here. The curve's final basin is directly behind this centered text block, its lowest point exactly at the vertical center of the button pair.
+
+**Phone layout:** Identical centered single-column treatment — this scene does not need a different phone layout, since it is already as simple as a layout can be.
+
+**Background / middle / foreground:** Background: a focused variant of Deep Navy Wash — same gradient, but with a soft radial vignette (`radial-gradient(circle at 50% 60%, rgba(201,151,44,0.08) 0%, transparent 55%)`) layered on top, centered on the final resting point, so the eye is drawn there even before the motion stops. Middle: Grid Whisper fades out entirely by 50% through this scene (the graph-paper language recedes once the "problem" has been solved — it would be visual noise once the point has settled). Foreground: headline, subheadline, the two buttons, the curve's final basin, the point at rest, the equation label.
+
+**0%:** Section enters; the curve is completing its long climb-in from Scene 5, still moving.
+**25%:** The curve begins its final descent into the global minimum. Headline and subheadline fade/slide in.
+**50%:** The point reaches the absolute bottom of the final basin. In the same instant: the curve's draw-on animation halts completely, the point's motion stops completely, and the grid lines finish their fade-out. Nothing on the page is now animating except what happens next.
+**75%:** After a full 400ms of total stillness (measured from the instant described at 50%), the "Join AMSO" button's gold fill animates in (a simple left-to-right fill wipe, 300ms, matching the button's existing pill shape), and the equation label fades in beside the point.
+**100%:** The scene is fully settled: button filled, label visible, point at rest. This is also the last point in the page where the Descent curve exists at all — the footer beneath has no curve running through it (seeing the curve continue into the footer would contradict the idea that the search has ended).
+
+**Transition into next scene (the footer):** No gradient handoff needed — the footer uses the existing site's current footer background (`var(--navy-950)`, already darker than this scene's gradient) and the curve simply does not extend into it. The transition is the absence of the curve, not a blended visual.
+
+### Footer
+
+Unchanged from the existing site's current footer: the AMSO brand mark and address, the Explore/Affiliates/Contact link columns, and the copyright line. No Descent elements appear here, by design (see 100% state above) — the footer is deliberately the one place on the home page that is calm, static, and purely functional, giving the visitor a clear landing point after the story has concluded.
+
+---
+
+*(End of Section 3. Say "continue" for Section 4: the Animation List.)*
