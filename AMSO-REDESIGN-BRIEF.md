@@ -506,4 +506,116 @@ Unchanged from the existing build, and identical on every page: the AMSO brand m
 
 ---
 
-*(End of Section 5. Say "continue" for Section 6: Workflows.)*
+## 6. Workflows
+
+**Scope decision, stated plainly since it was never confirmed by you:** no login/account system and no online payment processing are being added anywhere in this redesign. The existing site has neither today — conference registration is an external link, and "joining" AMSO is an informational page ending in a contact message, not a checkout. Nothing in the brief you gave me asked for these, so none is invented. If you want either later (a real member login, or in-site paid registration), that is a separate, larger project — flagged again in Section 10 — not something folded in here.
+
+**New backend addition, decided in writing this section:** the Contact form currently opens the visitor's own email app via a `mailto:` link, which silently fails for anyone without a configured mail client — a real risk for the professor audience named as the top priority in Section 1, who may well be on a shared or work computer with no default mail app. This section replaces it with a real server-side submission, matching the pattern already used for manuscripts. This requires one new, small D1 table and one new Function, specified below and carried into Sections 7 and 9.
+
+**Email, decided in writing this section:** the existing backend sends no emails at all today — manuscript submission only writes to the database, and the Contact "form" is only a pre-filled `mailto:` link. Real confirmation emails are added below for manuscript submission, manuscript status changes, and the new contact-message flow, since a workflow with no confirmation is a weak experience for a site meant to impress. This requires a transactional email account, specified in Section 7 and listed again in Section 10.
+
+### Workflow 1 — Becoming a member
+
+AMSO has no online join/checkout flow today, and none is being added. The entire workflow is: a visitor reads the Membership page, then clicks "Start with the Secretariat," which takes them directly into Workflow 4 (Sending a Contact Message) below. There is no separate membership database table, no status, and no distinct form — it is, by design, the same path as contacting the secretariat for any other reason.
+
+### Workflow 2 — Submitting a manuscript
+
+**Visitor steps:**
+1. Open the Archive page.
+2. Fill in the submission form (fields below).
+3. Click "Submit Manuscript."
+4. See a loading state on the button (Section 2/4's `.btn-loading` spinner) while the file uploads and the record is created.
+5. See the success message, and receive a confirmation email.
+
+**Form fields:**
+
+| Field | Required | Rules |
+|---|---|---|
+| Manuscript title | Yes | Max 200 characters |
+| Author(s) | Yes | Max 300 characters |
+| Contact email | Yes | Must match a standard email pattern |
+| Related conference | No | One of the fixed list already in the form, or "Not conference-linked" |
+| Abstract | No | **Max 350 words** — this limit is already stated elsewhere on the site (the Journal and Conferences pages both say abstracts must be 350 words or fewer) but was not actually enforced in this form before this brief; it is now enforced, client-side and server-side, closing that gap |
+| File | Yes | PDF, DOC, or DOCX only; maximum 20MB |
+| Website (honeypot) | — | Hidden from real visitors; if filled in, the submission is silently accepted and discarded without being saved, so automated spam tools do not learn the field is a trap |
+
+**Exact messages:**
+- Success: "Thanks — your manuscript was submitted and is pending review."
+- Error, missing required fields: "Title, authors, email and a file are all required."
+- Error, invalid email: "Please provide a valid email address."
+- Error, wrong file type: "Only PDF or Word documents (.pdf, .doc, .docx) are accepted."
+- Error, file too large: "File is too large — the limit is 20MB."
+- Error, abstract too long (new): "Abstract must be 350 words or fewer."
+- Empty state (approved list, nothing yet): "No approved manuscripts yet — be the first to submit."
+- Loading/fetch-failure state for the approved list: "Couldn't load the archive right now — please refresh."
+
+**Emails sent:**
+- To the secretariat's notification address (environment variable `NOTIFY_EMAIL`, set to `icapta@unilag.edu.ng` — see Section 7): subject "New manuscript submitted: [title]", body naming the title, authors, related conference (or "Not conference-linked"), and a direct link to the Admin page.
+- To the author, at the email they submitted: subject "AMSO received your manuscript", body confirming the title was received and is pending review, with no promised timeline (none exists to promise).
+
+**What is saved, who sees it, its statuses:** a row in the existing `manuscripts` D1 table (title, authors, email, conference, abstract, file reference, status, submitted date). Status is one of `pending` (default on submission, visible only to the admin), `approved` (visible to the public on the Archive page and included in `/api/manuscripts`), or `rejected` (visible only to the admin, never public). Only the admin can change status (Workflow 5).
+
+**Admin side:** none at the point of submission — the admin is only involved afterward, in Workflow 5.
+
+### Workflow 3 — Conference registration
+
+This stays exactly as it is today, by decision: the "Register for the Conference" link on the Conferences page (and the matching link wherever the current conference's registration form is referenced) continues to point to the organiser's external Google Form. No new backend, no new form, no payment collection is built for this in the current redesign. If a conference edition has no live registration link at the time it is entered into Admin (Section 5/9), the "Register" button is simply omitted from that edition's card rather than linking to a dead or placeholder URL.
+
+### Workflow 4 — Sending a contact message (new backend)
+
+**Visitor steps:**
+1. Open the Contact page.
+2. Fill in the message form (fields below).
+3. Click "Send Message."
+4. See a loading state on the button.
+5. See the success message, and receive a confirmation copy by email.
+
+**Form fields:**
+
+| Field | Required | Rules |
+|---|---|---|
+| Full name | Yes | Max 120 characters |
+| Email address | Yes | Must match a standard email pattern |
+| Message | Yes | Max 2000 characters |
+| Website (honeypot) | — | Same silent-discard behavior as the manuscript form |
+
+**Exact messages:**
+- Success: "Thanks — your message has been sent. The secretariat will get back to you soon."
+- Error, missing required fields: "Name, email and message are all required."
+- Error, invalid email: "Please provide a valid email address."
+- Error, message too long: "Message must be 2000 characters or fewer."
+- Error, send failed (e.g. the email service is unreachable): "Something went wrong sending your message — please try again, or email icapta@unilag.edu.ng directly." (naming the existing real address as a working fallback, not inventing a new one)
+
+**Emails sent:**
+- To `NOTIFY_EMAIL` (`icapta@unilag.edu.ng`): subject "New contact message from [name]", body containing the full message text and the sender's email as the reply-to address, so the secretariat can simply hit Reply.
+- To the sender, at the email they gave: subject "AMSO received your message", body confirming their message was received, with a copy of what they wrote.
+
+**What is saved, who sees it, its statuses:** a new D1 table, `messages` (id, name, email, message, status, submitted date). Status is one of `new` (default), `read`, or `archived`. Only the admin can see this table, in a new third Admin tab (Messages), alongside the existing Manuscripts and Conferences tabs.
+
+**Admin side:** open Admin, load with the token, switch to the Messages tab, see every message newest-first with its status. Clicking a message marks it `read`. An "Archive" button sets it to `archived` and moves it out of the default view (a toggle reveals archived messages if needed). No email is sent to anyone as a result of this admin action — it is a private triage step.
+
+### Workflow 5 — Admin: reviewing manuscripts and managing conferences
+
+**Reviewing manuscripts — admin steps:**
+1. Open Admin, paste the token, click "Load."
+2. See every submission, newest first, with its title, authors, email, related conference, current status, file name, and abstract if given.
+3. Click "Approve" or "Reject."
+4. The list reloads automatically to reflect the change.
+
+**Exact messages:** "Loading…" while authenticating; "Token OK." once loaded; "Invalid token." if the token is wrong; "Failed to load." on any other failure; "No submissions yet." as the empty state.
+
+**What changes:** the manuscript's `status` column updates to `approved` or `rejected`. An approved manuscript immediately becomes visible on the public Archive page and downloadable; a rejected one is never shown publicly. **New, decided here:** the author also receives an email when their status changes — subject "Update on your AMSO manuscript submission", body stating the title and the new status in plain language ("Your manuscript, '[title]', has been approved and is now part of the public AMSO archive." or "...has not been accepted for the public archive at this time."). This did not exist before this brief and closes a real gap — currently an author who submits has no way to find out what happened to their paper except by asking.
+
+**Managing conferences — admin steps:**
+1. From the same Admin page, switch to the Conferences tab.
+2. To add one: fill in the form (edition label, theme/title, start/end date, venue, description, optional image URL, sort priority) and click "Add Conference."
+3. To edit one: click "Edit" on an existing entry, which fills the same form with its current values and changes the button to "Save Changes."
+4. To remove one: click "Delete," confirm the browser dialog ("Delete '[title]'? This cannot be undone."), and the entry is gone immediately.
+
+**Exact messages:** "Saving…" while a create/update request is in flight; "Saved." on success; the raw error text returned by the server on failure (e.g. "Edition and title are required."); "No conferences yet." as the empty state.
+
+**What changes, who sees it:** conferences have no draft/review status — unlike manuscripts, anything the admin adds or edits here is live on the public Conferences page immediately, because the admin is the trusted author of this data, not reviewing something a stranger submitted. The one with the highest "sort priority" value shows as the current "Latest Edition" everywhere it's featured (Conferences page and Home's Conference Basin Cascade).
+
+---
+
+*(End of Section 6. Say "continue" for Section 7: Technical Plan.)*
