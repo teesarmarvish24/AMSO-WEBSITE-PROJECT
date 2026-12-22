@@ -699,4 +699,64 @@ The Descent curve and point are both created entirely by JavaScript — neither 
 
 ---
 
-*(End of Section 8. Say "continue" for Section 9: Build Order.)*
+## 9. Build order
+
+### Stage 0 — Prototype: the Opening scene, standalone (approval required before anything else is built)
+
+**What gets built:** Scene 0 only (The Opening, Section 3), as its own isolated page — the headline, subheadline, primary button, skip control, and the full Opening Descent signature moment: the curve drawing itself in sync with scroll, the point being born at its tip. Built with the new visual-system tokens from Section 2 (colors, fonts, the Deep Navy Wash gradient). Nothing else on the site is touched yet — not the rest of the home page, not any other page.
+
+**How to check it is finished:** open the prototype on a real or emulated phone (390×844) and on desktop (1440×900); scroll slowly and confirm the curve's drawn length tracks scroll position exactly, including scrolling back up to confirm it retracts; confirm the skip control is visible immediately and reachable by keyboard Tab; confirm the page is still fully readable with JavaScript disabled; confirm a reduced-motion browser setting shows the fully-drawn curve with a stationary point and no animation.
+
+**What you must approve:** whether this single scene feels like the "unforgettable first screen" described in Section 1, before any further stage begins. This is the one mandatory stop-and-check point in the whole build — every later stage assumes this one was approved as-is, or approved with specific, named changes.
+
+### Stage 1 — Visual system foundations, site-wide
+
+**What gets built:** the new and changed parts of Section 2 applied across every existing page: the new CSS color tokens and JetBrains Mono font load; standardized 8px form-input radius; the new keyboard-focus, disabled, and loading states for buttons, form fields, cards, and nav links; every emoji icon replaced with a hand-authored inline SVG line icon; the new skeleton-to-content fade (Section 4, row 16). None of this depends on the Descent system, so it can be built and shipped independently and immediately improves every page, including the ones with no new Descent content at all (Journal, Membership, Contact, Admin).
+
+**How to check it is finished:** Tab through every page using only the keyboard and confirm a visible gold focus ring appears on every interactive element; trigger a loading state on at least one button on Archive, Contact, and Admin and confirm the spinner (or, under reduced motion, the static ellipsis) appears; confirm no emoji characters remain anywhere on the site; confirm the Conferences and Archive pages' loading-to-loaded transition now fades rather than swapping instantly.
+
+**What you must approve:** nothing requires your approval at this stage specifically — it is a direct implementation of decisions already made and approved in Sections 1–2 of this document.
+
+### Stage 2 — The rest of the home page
+
+**What gets built:** Scenes 1 through 6 (Section 3), completing the full Descent system: The Climb, the Who We Are and Research Focus basins, the Conference Basin Cascade (signature moment 2), the Journal basin, and The Settling (signature moment 3). This stage only begins once Stage 0 is approved, since it reuses and extends that same curve-and-point mechanism rather than building a second one.
+
+**How to check it is finished:** scroll the complete home page start to finish on phone and desktop and confirm every scene matches its Section 3 description at the 0/25/50/75/100% checkpoints; confirm the three signature moments are visibly, meaningfully different from each other and from the quieter basin transitions, per Section 4; confirm every equation label appears and fades at the correct point and is marked `aria-hidden`; confirm the whole page still meets the Section 8 speed targets with the complete Descent system in place, not just the Stage 0 prototype's lighter version.
+
+**What you must approve:** the complete home page experience, end to end, before Stage 3 begins.
+
+### Stage 3 — Every other page's distinctive detail, plus the 404 page
+
+**What gets built:** the one distinctive static visual idea specified for each of About, Conferences, Journal, Archive, Membership, and Contact in Section 5, and the new 404 page built from scratch.
+
+**How to check it is finished:** visit each page and confirm its one distinctive detail is present and matches its Section 5 description exactly, with nothing added beyond what is specified there (these pages must stay calm and fast, per Section 1); visit a deliberately broken URL on the live site and confirm the 404 page appears with a real HTTP 404 status (checked via browser DevTools' Network tab, not just by how the page looks).
+
+**What you must approve:** quick visual confirmation of each page's one new detail — this stage is low-risk and narrow in scope, so a single combined review across all pages is reasonable rather than one approval per page.
+
+### Stage 4 — New backend: messages, email, and the admin auth fix
+
+**What gets built:** the `messages` D1 table (via `migration-messages.sql`); the new `functions/api/contact.js` Function handling the Contact form's server-side submission; the new admin Messages tab; Resend integration for all emails specified in Section 6 (manuscript confirmation and notification, status-change notification, contact confirmation and notification); the 350-word abstract word-count validation on the Archive form; and the admin-token security fix from Section 7 (moving from a URL query parameter to an `Authorization` header).
+
+**How to check it is finished:** submit a real test manuscript and confirm both the author and the secretariat notification address receive the correct emails with the correct wording from Section 6; submit a real test contact message and confirm the same; approve and reject a test manuscript from Admin and confirm the status-change email arrives with the correct wording; confirm the existing `manuscripts` and `conferences` tables and their data are completely unaffected by this stage (query them directly in the D1 console before and after, and confirm the row counts and contents match); confirm the Admin page still works correctly after the token is moved to a header, including a deliberate test with a wrong token to confirm it is still rejected.
+
+**What you must approve:** that you have created the Resend account and provided the `RESEND_API_KEY` (this stage cannot be completed without it — see Section 10); after that, a review of the actual received test emails, to confirm their wording matches what you expect before this stage is considered done.
+
+### Stage 5 — Quality pass
+
+**What gets built:** nothing new — this stage is entirely verification against Section 8: a Lighthouse run on every page against the stated speed targets; a full keyboard-only pass through every page; an axe DevTools accessibility check on all 7 home-page scenes specifically; manual testing across every screen size and browser listed in Section 8's matrix, including Samsung Internet specifically; confirmation that the reduced-motion fallback is correct for every animation in Section 4's table, not only the three signature moments.
+
+**How to check it is finished:** every numeric target in Section 8 is met, in writing, with the actual measured numbers recorded against each target rather than a pass/fail judgment call.
+
+**What you must approve:** the final measured numbers, before Stage 6.
+
+### Stage 6 — Deployment
+
+**What gets built:** nothing new — this stage is pushing the finished work live: push to the GitHub repository (triggering Cloudflare Pages' automatic deploy); run `migration-messages.sql` in the D1 console; set the new `RESEND_API_KEY` and the updated `ADMIN_TOKEN`-related environment variables in the Cloudflare Pages project settings; re-upload the complete, current set of static files to `amso.unilag.edu.ng` via WinSCP, exactly as done for every previous update to that server.
+
+**How to check it is finished:** load both `amso-website-project.pages.dev` and `amso.unilag.edu.ng` side by side and confirm they are identical; confirm the cross-origin API calls from the university-server copy still succeed (the existing CORS setup from the pre-Descent work is unaffected by anything in this document and needs no changes).
+
+**What you must approve:** final sign-off that both live URLs are correct and match, which ends the build.
+
+---
+
+*(End of Section 9. Say "continue" for Section 10: Missing Items.)*
