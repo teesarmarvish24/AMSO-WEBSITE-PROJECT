@@ -618,4 +618,40 @@ This stays exactly as it is today, by decision: the "Register for the Conference
 
 ---
 
-*(End of Section 6. Say "continue" for Section 7: Technical Plan.)*
+## 7. Technical plan
+
+### Keep the current stack, unchanged in kind
+
+Keep plain HTML, CSS and JavaScript, Cloudflare Pages, Pages Functions, D1 and R2 — do not introduce a frontend framework (React, Vue, etc.) or a build step of any kind. Two reasons, both concrete: first, the Descent curve-and-point system does not need one — it is a scroll-position-to-path-length calculation using the browser's native SVG `getPointAtLength()` method, which is a few dozen lines of vanilla JavaScript, not a problem a framework exists to solve. Second, and more importantly, `amso.unilag.edu.ng` is a plain static file host with no build pipeline of its own — the files uploaded there via WinSCP must already be the exact, final, browser-ready HTML/CSS/JS, with nothing to compile. Introducing a framework or bundler here would mean every future update requires a separate build-and-export step before upload, adding real risk of the two deployments (Cloudflare and the university server) drifting out of sync. Keep the one-file-is-the-file simplicity.
+
+### Animation and 3D libraries: none are added
+
+No animation library (GSAP or otherwise) and no 3D/WebGL library (Three.js or otherwise) are introduced anywhere in this redesign. This is a decided answer, not a deferral:
+
+- **No 3D library**, because Direction A ("Descent") is deliberately a 2D, graph-paper aesthetic — flat, thin-stroke, exact — which is both the more credible visual language for the professor/researcher audience named in Section 1, and considerably lighter to load and run than any WebGL scene would be on the ordinary Android phone named in Section 8's performance target.
+- **No animation library**, because every animation specified in Section 4 — the curve draw, the point's position, the basin dips, the reveals, the counters — is a direct, deterministic function of scroll position or a simple CSS transition/keyframe, none of which benefit from a scroll-animation library's main value (easing and interpolating between arbitrary keyframes on a timeline). A library like GSAP plus its ScrollTrigger plugin adds on the order of 60–90KB of minified JavaScript before a single line of this site's own animation code runs — a real cost against the phone/slow-data budget in Section 8, for capability this project does not need.
+
+The existing `assets/js/enhance.js` already demonstrates that this approach works (scroll reveals, smart nav, stat counters, the Converge interaction language) — the new Descent system in `assets/js/descent.js` (a new file; see Section 9 for when it is built) follows the same pattern: vanilla JavaScript, `IntersectionObserver` and `requestAnimationFrame`, no dependency.
+
+### Database changes, with existing data kept safe
+
+One new table is added: `messages` (id, name, email, message, status, submitted date), for Workflow 4 (Section 6). It is created with `CREATE TABLE IF NOT EXISTS`, exactly like the existing `conferences` table was added without disturbing `manuscripts`. No `ALTER TABLE`, no `DROP TABLE`, and no data-modifying statement of any kind is run against the existing `manuscripts` or `conferences` tables anywhere in this redesign — their schemas, and every row already in them, are untouched. The new table is added via a new file, `migration-messages.sql`, following the same one-time-run-in-the-D1-Console pattern already established by `migration-conferences.sql`.
+
+### Security
+
+**Admin authentication — one real change.** Today, `ADMIN_TOKEN` is checked from a URL query parameter (`?token=...`). This works, but a token living in a URL is a real, specific weakness: it can end up in browser history, in server access logs, and in the `Referer` header if the Admin page ever linked to an external site while the token was still in the address bar. The fix: move the token into an HTTP request header instead. Every Admin fetch call sends `Authorization: Bearer <token>` as a header rather than appending `?token=...` to the URL, and every Function's `authorized()` check reads `request.headers.get("Authorization")` instead of the URL's search params. This is a modification to code that already exists and already works, not a rewrite — each of `functions/api/admin/manuscripts.js`, `functions/api/admin/conferences.js`, and `functions/api/admin/conferences/[id].js` needs this one change to its `authorized()` function, and `admin.html`'s fetch calls need the header added. The token itself continues to live in the browser's `sessionStorage` exactly as it does today (acceptable for a single-secretariat tool — it clears when the tab closes), and `Access-Control-Allow-Origin: *` on the API remains safe to keep exactly as configured today, since this is a bearer token read explicitly from a header, never an ambient credential like a cookie that a wildcard origin could silently ride along with.
+
+**Not added, and why:** a CAPTCHA service (e.g. Cloudflare Turnstile) on the manuscript and contact forms. The existing honeypot field already in both forms is a reasonable, zero-dependency first line of defense, and there is no evidence of an actual spam problem to justify adding a new service and a new secret key for it. If spam becomes a real, observed problem after launch, Turnstile is a small, well-scoped future addition — not something to build speculatively now. Similarly, no login rate-limiting system is added: the actual risk this protects against (someone guessing a long, random `ADMIN_TOKEN` by brute force) is already adequately mitigated by the token simply being long and random, and building real rate-limiting infrastructure (Cloudflare Durable Objects, or an external service) for a single-secretariat internal tool would be disproportionate complexity against the actual threat.
+
+**Uploads.** File-type and size validation (PDF/DOC/DOCX only, 20MB maximum) already exists and is already enforced on the server, inside the Function itself — not only in the browser, which could be bypassed. Confirmed correct as already built; no change needed.
+
+**Personal data.** Names, emails and abstracts submitted through the manuscript and contact forms are personal data. Confirmed as already correctly scoped in the existing code: the public `/api/manuscripts` endpoint returns only `id, title, authors, conference, file_name, submitted_at` — it does not return email or abstract text to the public. Only the token-protected `/api/admin/manuscripts` endpoint returns the full record, including email. The new `messages` table follows the same rule: no public endpoint ever reads from it — it is admin-only from the start.
+
+### Services needing an account, a payment, or a secret key from you
+
+- **A transactional email account**, for every email specified in Section 6 (manuscript confirmation and status updates, contact message notification and confirmation). Recommended: **Resend** — it has a generous free tier for a low-volume academic site, and its API is a single plain HTTP request, which fits the no-build-step, no-SDK-dependency constraint exactly (no npm package to install, just a `fetch()` call from inside a Pages Function). You will need to create a Resend account, verify a sending domain (or use their default while `amso.unilag.edu.ng`'s own domain is being verified, as a temporary fallback), and provide the API key as a new Cloudflare Pages environment variable, `RESEND_API_KEY`, alongside the existing `ADMIN_TOKEN`.
+- **Nothing else new.** The Descent system, the 404 page, and every other item in this document run entirely on the Cloudflare account, D1 database, and R2 bucket you already have — no new Cloudflare product, and no payment processor (not needed, since Workflow 3 confirms conference registration stays external and no payment flow is being built).
+
+---
+
+*(End of Section 7. Say "continue" for Section 8: Quality Targets.)*
