@@ -759,4 +759,41 @@ The Descent curve and point are both created entirely by JavaScript — neither 
 
 ---
 
-*(End of Section 9. Say "continue" for Section 10: Missing Items.)*
+## 10. Missing items
+
+### Every [TO CONFIRM] fact
+
+None. Checked directly against the whole document before writing this section (`grep -n "TO CONFIRM"` against the file returns nothing). Every fact used anywhere in Sections 1–9 is one of two things: already real, existing content from the live site (conference history, journal description, stats, officer names, contact details), or an explicit decision I made myself where you left a question open, stated as a decision rather than a placeholder — per your own instruction to decide rather than leave options open. The open decisions that are still worth your explicit yes/no, rather than facts I invented, are listed below instead.
+
+### Questions only you can answer
+
+Carried forward and consolidated from earlier sections, plus one new one:
+
+1. Does "Begin the Descent" read right as the primary button label, or is a plainer "Explore AMSO" better for a first-time professor visitor? (Section 1)
+2. Is it correct that "Skip the story" should jump straight to the About page, rather than further down the same home page? (Section 1)
+3. **The biggest one:** Section 6 decided, because it was never asked for, that no member login/account system and no online payment processing are being added anywhere in this redesign — conference registration stays an external link, and "joining" stays an informational page ending in a contact message. If this assumption is wrong and you actually do want either of those, say so now — both are substantial, separate pieces of work, not a small addition to an existing stage.
+4. Are you comfortable creating a Resend account and providing an API key (Section 7), or would you prefer a different transactional email provider, or no automated email at all (in which case Stage 4's email portions are simply dropped, and manuscript/contact submissions remain database-only, as they are today)?
+
+### Files, photos, and accounts you need to provide
+
+- **Dr./Prof. Fasina's photo**, for the About page's "Past & Present Presidents" section — flagged as missing since earlier work on this project and still not provided; the existing `onerror` handling means the page does not break without it, but the photo is absent from the live site right now.
+- **A Resend account and its API key**, set as the `RESEND_API_KEY` environment variable in the Cloudflare Pages project — required for every email in Section 6; without it, Stage 4 cannot be completed as specified (see the fallback below if you'd rather not set this up).
+- Nothing else. No new logos, no new brand assets, and no new written copy are needed from you — every piece of copy in Sections 1, 3, and 5 was written as part of this document, and the logo/photos/buttons already in use are kept exactly as they are, per your original instruction.
+
+**Builder-created, not needed from you:** the new Home page social-sharing image (`assets/img/og-home.png`, Section 8) is generated during the build itself and shown to you for approval alongside Stage 2 — it does not need to be supplied in advance.
+
+### Biggest risks, and a simpler fallback for each
+
+1. **Risk:** the scroll-driven curve system could feel janky on a genuinely low-end Android phone, even though it is deliberately lightweight (no 3D, no animation library). **Fallback:** if Stage 5's real-device testing shows this, reduce the Descent system to only the two scroll-tied signature moments that bookend the page — The Opening Descent and The Settling — and make every basin in between a simple CSS fade/reveal with no live curve-following, which is far cheaper to compute and still keeps the two moments that matter most.
+2. **Risk:** email sending (Resend) fails, is misconfigured, or you decide not to set it up. **Fallback:** every email in Section 6 is built to fail gracefully — if `RESEND_API_KEY` is missing or a send fails, the manuscript or contact record is still saved to the database and the visitor still sees their normal success message; only the email itself is silently skipped and logged for the admin to notice, rather than the whole submission failing. Email is an enhancement on top of a workflow that already works without it, not a new dependency the workflow requires.
+3. **Risk:** the Cloudflare deployment and the manually-uploaded `amso.unilag.edu.ng` copy drift out of sync over time, since one updates automatically on every push and the other requires a manual WinSCP upload. **Fallback, available now:** Stage 6's side-by-side check catches this at each deployment. **Simpler fix, worth considering separately, later:** ask the university's IT team whether `amso.unilag.edu.ng` can instead be pointed at the Cloudflare Pages deployment via DNS, which would remove the manual upload step entirely — this is optional, out of scope for this redesign, and not something to pursue unless the manual process becomes a real recurring problem.
+4. **Risk:** moving the admin token from a URL parameter to a request header (Section 7) means any bookmarked Admin link with `?token=...` in it stops working. **Fallback:** this has low real impact — the token already has to be re-entered in a fresh browser tab today, since it is only kept in `sessionStorage` — but it is worth knowing before Stage 4, not discovering afterward.
+5. **Risk:** the equation-label wording (Sections 1 and 3) reads as too whimsical to some reader, despite the reasoning in this document. **Fallback:** the labels are a thin, separate layer on top of the curve mechanism, not fused into it — the wording can be swapped for plainer captions at any time without touching any animation code.
+
+### Final completeness check
+
+Before closing this document: every page named anywhere in this brief (Home, About, Conferences, Journal, Archive, Membership, Contact, Admin, and the new 404) is fully described in Section 3 or Section 5; every animation named anywhere (including all 3 signature moments and the 17 quieter ones) is in Section 4's table; every workflow named in your original request (becoming a member, submitting a manuscript, conference registration, sending a contact message, and admin review of manuscripts and conferences) is fully specified in Section 6; and every button given a label anywhere in this document is consistent with where that same button is described in Section 3 or Section 5. Nothing has been left for a later section that was supposed to be covered in an earlier one.
+
+---
+
+*(End of document. AMSO-REDESIGN-BRIEF.md is now complete, Sections 1–10.)*
