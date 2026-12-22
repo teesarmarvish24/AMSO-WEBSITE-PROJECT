@@ -654,4 +654,49 @@ One new table is added: `messages` (id, name, email, message, status, submitted 
 
 ---
 
-*(End of Section 7. Say "continue" for Section 8: Quality Targets.)*
+## 8. Quality targets
+
+### Speed targets
+
+Test configuration: Chrome DevTools or Lighthouse, mobile device emulation, "Slow 4G" throttling (a standard, reproducible profile — roughly 1.6Mbps down, 750Kbps up, 400ms round-trip latency), on a mid-tier device CPU throttling profile (4x slowdown), matching an ordinary Android phone on mobile data rather than the developer's own machine.
+
+| Metric | Target | Applies to |
+|---|---|---|
+| First Contentful Paint | Under 1.8s | Every page |
+| Largest Contentful Paint | Under 2.5s | Every page |
+| Total Blocking Time | Under 200ms | Every page |
+| Cumulative Layout Shift | Under 0.1 | Every page |
+| Total transferred page weight, first load | Under 1.2MB | Home (the heaviest page, due to the Descent system and its imagery) |
+| Total transferred page weight, first load | Under 400KB | Every other page |
+
+**What loads first:** the raw HTML document already contains the header, the hero headline, subheadline, and buttons as real text in the markup — none of this is injected by JavaScript, and none of it waits for a font or a script to become visible. Google Fonts continue to load with `font-display: swap` (already the case today), so text appears immediately in a fallback system font and swaps to Playfair Display/Inter/JetBrains Mono once loaded, rather than staying invisible while fonts download. The Descent curve's SVG element is empty in the raw HTML and is only populated with its path data by JavaScript after the page's critical text has already rendered — the curve is secondary content, never a blocker.
+
+### What appears if JavaScript fails
+
+The Descent curve and point are both created entirely by JavaScript — neither exists in the raw HTML at all. With JavaScript disabled or blocked, the Home page is simply a normal, static page: every scene's headline, text, and buttons appear in plain, ordinary document flow, in the same reading order described in Section 3, with standard spacing instead of basin dips, and with no curve, no point, and no equation labels anywhere. This is not a degraded experience to apologize for — it is a complete, readable page, exactly as Section 1's "never require JavaScript" rule requires. No 3D is used anywhere on the site, so there is no separate 3D-failure case to design for.
+
+### Accessibility
+
+- **Contrast:** every page must score 100 on Lighthouse's Accessibility audit, and must pass a manual spot-check with axe DevTools on each of the 7 home-page scenes specifically (the one place contrast is checked against a changing background rather than a fixed one, per the note already flagged in Section 2).
+- **Keyboard use:** every interactive element — every nav link, every button, every form field, and the "Skip the story" control — must be a real, semantic `<a>`, `<button>`, or form element, never a `<div>` or `<span>` with a click handler attached. Tab order must follow the visual reading order on every page, and every element must be operable with Enter or Space, not only a mouse click.
+- **Screen readers:** the Descent curve, the point, and every equation label are decorative and thematic, not informational, and must be marked `aria-hidden="true"` so a screen reader user is never read a fragment like "undefined" or a bare year out of context. The actual content of each scene (headline, subheadline, body text) must remain in normal DOM reading order — visual repositioning for the basin layout must be done with layout properties that do not alter source order, so a screen reader experiences the page as a normal, linear document matching Section 3's text, just without the visual motion.
+- **Reduced motion:** fully specified already in Section 2 and Section 4 — every animation on the site has a stated reduced-motion fallback; nothing further is needed here beyond confirming it during testing.
+
+### Search engines and social sharing
+
+- Every existing page keeps its current, already-correct `<title>`, meta description, and Open Graph/Twitter Card tags (added in earlier work) — unchanged.
+- The new 404 page gets its own title, "Page Not Found | AMSO", and must be saved as a file named exactly `404.html` at the site's root — Cloudflare Pages automatically serves this file, with a real HTTP 404 status code, for any unmatched URL. A nice-looking error page that still returns status 200 would be invisible to search engines as an error and must be avoided.
+- The Home page gets one new, dedicated social-sharing image, replacing the logo-based one it currently shares with every other page: a static 1200×630px PNG showing the Descent curve and point alongside the headline "Every Problem Has a Lowest Point," saved as `assets/img/og-home.png`. Every other page continues using the existing logo-based social image, unchanged.
+
+### Screen sizes and browsers to test
+
+| Category | Sizes / browsers |
+|---|---|
+| Phone | 360×800 (a typical budget Android width) and 390×844 (a typical larger/iPhone-class width) |
+| Tablet | 768×1024 |
+| Desktop | 1280×800, 1440×900, and 1920×1080 |
+| Browsers | Chrome (latest, both Android and desktop), Safari (latest, both iOS and macOS), Firefox (latest, desktop), and **Samsung Internet** (latest) — included deliberately rather than as an afterthought, since Samsung devices with Samsung Internet as the default browser are common among the Nigerian and West African audience named as this site's core audience in Section 1 |
+
+---
+
+*(End of Section 8. Say "continue" for Section 9: Build Order.)*
